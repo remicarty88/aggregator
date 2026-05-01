@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Aggregator Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --accent: #00f2fe;
+            --bg-glass: rgba(255, 255, 255, 0.75);
+            --border-glass: rgba(255, 255, 255, 0.5);
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: #f8faff;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(0, 242, 254, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(0, 242, 254, 0.1) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        .glass { 
+            background: var(--bg-glass); 
+            backdrop-filter: blur(16px); 
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass); 
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+        
+        /* Top-tier Custom Preloader */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: all 1s cubic-bezier(0.85, 0, 0.15, 1);
+        }
+        
+        .loader-content {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .neon-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top: 2px solid var(--primary);
+            border-right: 2px solid var(--accent);
+            animation: rotateNeon 1.5s linear infinite;
+            filter: drop-shadow(0 0 10px var(--primary));
+        }
+
+        .neon-circle::before {
+            content: '';
+            position: absolute;
+            inset: 10px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-bottom: 2px solid var(--accent);
+            border-left: 2px solid var(--primary);
+            animation: rotateNeon 2s linear infinite reverse;
+        }
+
+        .loader-logo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 20px var(--primary);
+            letter-spacing: -2px;
+        }
+
+        @keyframes rotateNeon {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .preloader-text-wrap {
+            margin-top: 40px;
+            overflow: hidden;
+        }
+
+        .preloader-text {
+            font-size: 0.75rem;
+            font-weight: 900;
+            letter-spacing: 0.5em;
+            color: #fff;
+            text-transform: uppercase;
+            animation: textSlideUp 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+            opacity: 0;
+        }
+
+        @keyframes textSlideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .loading-bar-wrap {
+            width: 200px;
+            height: 2px;
+            background: rgba(255,255,255,0.1);
+            margin-top: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .loading-bar-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            animation: fillBar 2s cubic-bezier(0.85, 0, 0.15, 1) forwards;
+        }
+
+        @keyframes fillBar {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        #preloader.loaded {
+            transform: translateY(-100%);
+            pointer-events: none;
+        }
+
+        /* Top-tier Card styles */
+        .stat-card {
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            z-index: 1;
+        }
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px -12px rgba(50, 50, 93, 0.15), 0 18px 36px -18px rgba(0, 0, 0, 0.2);
+        }
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(135deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0) 100%);
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        .btn-glow {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+            transform: scale(1.02);
+        }
+        .btn-glow::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            transform: scale(0);
+            transition: transform 0.6s ease-out;
+        }
+        .btn-glow:active::after {
+            transform: scale(1);
+            transition: 0s;
+        }
+
+        .tx-card {
+            animation: revealUp 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        }
+        @keyframes revealUp {
+            from { opacity: 0; transform: translateY(30px); filter: blur(10px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.05); border-radius: 10px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800">
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="loader-content">
+            <div class="neon-circle"></div>
+            <div class="loader-logo">N</div>
+        </div>
+        <div class="preloader-text-wrap">
+            <div class="preloader-text">Neon Finance Hub</div>
+        </div>
+        <div class="loading-bar-wrap">
+            <div class="loading-bar-fill"></div>
+        </div>
+    </div>
+
+    <div id="app" class="max-w-6xl mx-auto p-4 md:p-8">
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
+            <div>
+                <h1 class="text-4xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">
+                    Neon Finance
+                </h1>
+                <p class="text-slate-500 font-medium">Сверка агрегаторов в реальном времени</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="glass px-6 py-3 rounded-2xl shadow-sm border border-white flex flex-col">
+                    <span class="text-xs text-slate-400 uppercase font-bold tracking-wider">Итоговая сумма</span>
+                    <span id="total-amount" class="text-2xl font-bold text-indigo-600">0 сум</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Left Column: Input and Stats -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Data Input -->
+                <div class="glass p-6 rounded-3xl shadow-lg border border-white">
+                    <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-plus-circle text-blue-500"></i>
+                        Добавить данные
+                    </h3>
+                    <textarea id="raw-input" class="w-full h-48 bg-white/50 border border-slate-200 rounded-2xl p-4 focus:ring-2 focus:ring-blue-400 outline-none transition-all placeholder:text-slate-400 text-sm" placeholder="Вставьте сообщение от агрегатора сюда..."></textarea>
+                    <button id="parse-btn" class="w-full mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-2xl shadow-md transition-all active:scale-[0.98]">
+                        Обработать чек
+                    </button>
+                </div>
+
+                <!-- Aggregator Stats -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="stat-card glass p-6 rounded-[2rem] text-center group relative overflow-hidden">
+                        <div class="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-3 group-hover:bg-blue-500 transition-colors duration-300">
+                            <span class="text-blue-500 font-black text-xl tracking-tighter group-hover:text-white transition-colors">P</span>
+                        </div>
+                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Payme</div>
+                        <p id="payme-sum" class="font-extrabold text-slate-700 text-lg sm:text-xl truncate">0 сум</p>
+                    </div>
+
+                    <div class="stat-card glass p-6 rounded-[2rem] text-center group relative overflow-hidden">
+                        <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center mx-auto mb-3 group-hover:bg-indigo-600 transition-colors duration-300">
+                            <span class="text-indigo-600 font-black text-xl tracking-tighter group-hover:text-white transition-colors">C</span>
+                        </div>
+                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Click</div>
+                        <p id="click-sum" class="font-extrabold text-slate-700 text-lg sm:text-xl truncate">0 сум</p>
+                    </div>
+
+                    <div class="stat-card glass p-6 rounded-[2rem] text-center group relative overflow-hidden">
+                        <div class="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center mx-auto mb-3 group-hover:bg-purple-500 transition-colors duration-300">
+                            <span class="text-purple-600 font-black text-xl tracking-tighter group-hover:text-white transition-colors">U</span>
+                        </div>
+                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Uzum</div>
+                        <p id="uzum-sum" class="font-extrabold text-slate-700 text-lg sm:text-xl truncate">0 сум</p>
+                    </div>
+
+                    <div class="stat-card glass p-6 rounded-[2rem] text-center group relative overflow-hidden">
+                        <div class="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-3 group-hover:bg-red-500 transition-colors duration-300">
+                            <span class="text-red-500 font-black text-xl tracking-tighter group-hover:text-white transition-colors">R</span>
+                        </div>
+                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Rahmat</div>
+                        <p id="rahmat-sum" class="font-extrabold text-slate-700 text-lg sm:text-xl truncate">0 сум</p>
+                    </div>
+                </div>
+
+                <!-- Telegram Integration Settings -->
+                <div class="glass p-6 rounded-3xl shadow-lg border border-white">
+                    <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                        <i class="fa-brands fa-telegram text-blue-400"></i>
+                        Telegram Бот
+                    </h3>
+                    <div class="space-y-3">
+                        <input id="tg-token" type="password" class="w-full bg-white/50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-blue-400 outline-none" placeholder="Bot Token">
+                        <div class="flex gap-2">
+                            <button id="tg-start-btn" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 rounded-xl text-sm transition-all">
+                                Запустить
+                            </button>
+                            <button id="tg-stop-btn" class="hidden flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-2 rounded-xl text-sm transition-all">
+                                Стоп
+                            </button>
+                        </div>
+                        <p id="tg-status" class="text-[10px] text-slate-400 text-center uppercase font-bold tracking-widest">Статус: Выключен</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Transactions Feed -->
+            <div class="lg:col-span-2">
+                <div class="glass p-8 rounded-[2.5rem] shadow-2xl min-h-[700px] flex flex-col relative overflow-hidden">
+                    <div class="flex justify-between items-center mb-8 relative z-10">
+                        <div>
+                            <h3 class="text-2xl font-black text-slate-800 tracking-tight">Транзакции</h3>
+                            <p class="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">История обновлений</p>
+                        </div>
+                        <div class="flex gap-4">
+                            <span id="tx-count" class="bg-indigo-50 text-indigo-600 px-4 py-2 rounded-2xl text-xs font-black shadow-sm flex items-center">0 ЧЕКОВ</span>
+                            <button id="clear-btn" class="w-10 h-10 flex items-center justify-center rounded-2xl bg-red-50 text-red-400 hover:bg-red-500 hover:text-white transition-all duration-300">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="transactions-list" class="space-y-4 flex-1 custom-scroll overflow-y-auto pr-2 max-h-[600px] relative z-10">
+                        <!-- Example empty state -->
+                        <div id="empty-state" class="flex flex-col items-center justify-center py-32 text-slate-300">
+                            <div class="w-24 h-24 rounded-full bg-slate-50 flex items-center justify-center mb-6">
+                                <i class="fa-solid fa-receipt text-4xl opacity-50"></i>
+                            </div>
+                            <p class="font-black uppercase tracking-widest text-sm">Ожидание данных</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 glass px-6 py-3 rounded-full shadow-2xl border border-white translate-y-20 transition-transform duration-300 pointer-events-none z-50">
+        <span id="toast-msg" class="text-sm font-bold"></span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
